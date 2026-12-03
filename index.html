@@ -29,17 +29,25 @@ button:disabled{opacity:.55;cursor:default}
 #definition{background:#fff;border-left:10px solid var(--pink);border-radius:10px;padding:14px 18px}
 .eco{font-size:.9rem;background:#e4ffd9;border:2px dashed #23723a;border-radius:14px;padding:10px 14px;margin-bottom:0}
 label{display:block;font-weight:700;margin:10px 0 4px}
-input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.ai{display:grid;gap:12px}
-.ai button:nth-child(1){background:var(--pink)}.ai button:nth-child(2){background:var(--sun)}.ai button:nth-child(3){background:var(--tang)}.ai button:nth-child(4){background:var(--sky)}
-.ai .btn{background:var(--lime)}
-#chat{margin-top:16px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff}
-#chat b{display:block;background:var(--ink);color:var(--lime);padding:8px 14px}
-#chat div{padding:14px}
-#chat p{margin:0 0 8px}
-.link{background:none;border:0;box-shadow:none;padding:0;text-decoration:underline;font:inherit;font-size:.9rem}
-.link:hover:not(:disabled){box-shadow:none;transform:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+#add{background:var(--sky)}
+#vocab{position:fixed;right:16px;bottom:16px;width:min(320px,calc(100vw - 32px));z-index:5;background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+#toggle{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:0;box-shadow:none;background:var(--pink)}
+#toggle:hover:not(:disabled),#toggle:active:not(:disabled){transform:none;box-shadow:none}
+#toggle:focus-visible{outline-offset:-6px}
+#panel{max-height:min(60vh,520px);overflow-y:auto;border-top:3px solid var(--ink);padding:4px 14px 10px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;gap:8px;align-items:start;padding:10px 0;border-bottom:2px dashed #c9bfe0;overflow-wrap:anywhere}
+#list li>div{flex:1;min-width:0}
+#list strong{display:block;font-size:1.1rem}
+#list span{display:block;font-size:.85rem;line-height:1.4}
+#list li.used div{text-decoration:line-through;opacity:.55}
+.remove{background:none;border:0;box-shadow:none;padding:0 6px;font-size:1.2rem}
+body{padding-bottom:90px}
+@media (min-width:1100px){body.list-open{padding-right:340px}}
+footer{font-size:.95rem}
 .small{font-size:.9rem}
 .status{font-weight:700;min-height:1.5em;margin:10px 0 0}
 .pop{animation:pop .35s ease-out}
@@ -62,57 +70,62 @@ input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:3px 
     <div id="wordArea" aria-live="polite" hidden>
       <h2 id="word"></h2>
       <span class="tag" id="wordClass"></span>
-      <p><button id="reveal">👀 Reveal the definition</button></p>
+      <div class="actions">
+        <button id="reveal">👀 Reveal the definition</button>
+        <button id="add">➕ Add this word to my list</button>
+      </div>
       <p id="definition" hidden></p>
     </div>
 
-    <p class="eco">💧 <strong>No AI here.</strong> “Drop me a word” and “Reveal the definition” use only our word list, which loads once when you open this page. Clicking them sends nothing over the internet, so it does not add to the water used by data centres. (Loading the page, submitting a sentence and the AI buttons do use data centres.)</p>
+    <p class="eco">💧 <strong>No AI here.</strong> “Drop me a word”, “Reveal the definition” and “Add this word to my list” use only our word list, which loads once when you open this page. Clicking them sends nothing over the internet, so it does not add to the water used by data centres. (Loading the page and submitting your sentences do use data centres.)</p>
   </section>
 
-  <div id="after" hidden>
-    <section class="card">
-      <h3>✍️ Your turn</h3>
-      <p>Write an <strong>analytical</strong> sentence using <strong id="promptWord"></strong>. Name a text, make a claim about <em>how</em> it creates meaning, and have a go before you ask the AI.</p>
-      <form id="form">
-        <div class="row">
-          <div><label for="name">First name and last initial</label><input id="name" required maxlength="40" autocomplete="off"></div>
-          <div><label for="code">Class code</label><input id="code" required maxlength="40" autocomplete="off"></div>
-        </div>
-        <label for="sentence">Your sentence</label>
-        <textarea id="sentence" rows="3" required minlength="15" maxlength="600"></textarea>
-        <p class="small">Your teacher can see your name and sentence. Don’t include personal information.</p>
-        <button id="send">🚀 Submit my sentence</button>
-        <p class="status" id="formStatus" role="status"></p>
-      </form>
-    </section>
+  <section class="card" id="turn" hidden>
+    <h3>✍️ Your turn</h3>
+    <p>Use the words you’ve collected on your vocab list to write some analytical sentences about our Literature texts.</p>
+    <form id="form">
+      <div class="row">
+        <div><label for="name">First name and last initial</label><input id="name" required maxlength="40" autocomplete="off"></div>
+        <div><label for="text">Text</label>
+          <select id="text" required>
+            <option value="">Choose one…</option>
+            <option>Lady Audley’s Secret</option>
+            <option>A Raisin in the Sun</option>
+            <option>Drylands</option>
+            <option>Blakwork</option>
+            <option>At the Altar of Touch</option>
+            <option>(I’m just practising)</option>
+          </select></div>
+      </div>
+      <label for="sentence">Your sentences</label>
+      <textarea id="sentence" rows="6" required minlength="15" maxlength="2000"></textarea>
+      <p class="small">Your teacher can see your name and sentences. Don’t include personal information.</p>
+      <button id="send">🚀 Submit my sentences</button>
+      <p class="status" id="formStatus" role="status"></p>
+    </form>
+  </section>
 
-    <section class="card">
-      <h3>🤖 See it in action (uses AI)</h3>
-      <p class="small">These four buttons ask an AI system (Claude), not a person. It can be wrong, so check every detail against your text and don’t copy it into assessed work. Requests use data centre energy and water. Enter your class code above first.</p>
-      <div class="ai">
-        <button type="button" data-text="audley">Use this in a sentence about ‘Lady Audley’s Secret’ by Mary Elizabeth Braddon</button>
-        <button type="button" data-text="raisin">Use this in a sentence about ‘A Raisin in the Sun’ by Lorraine Hansberry</button>
-        <button type="button" data-text="drylands">Use this in a sentence about ‘Drylands’ by Thea Astley</button>
-        <button type="button" data-text="blakwork">Use this in a sentence about ‘Blakwork’ by Alison Whittaker</button>
-        <a class="btn" href="https://www.greenfleet.com.au/pages/offset" target="_blank" rel="noopener">🌳 Offset your use of AI by donating to Greenfleet</a>
-      </div>
-      <div id="chat" hidden>
-        <b>AI sentence bot</b>
-        <div aria-live="polite">
-          <p id="chatAsk" class="small"></p>
-          <p id="chatReply"></p>
-          <button type="button" class="link" id="report" hidden>🚩 Report this sentence to my teacher</button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <!-- FOOTER: type your acknowledgements and extra information between the <p> tags below. -->
+  <footer class="card">
+    <h3>Acknowledgements and extra information</h3>
+    <p>Add your acknowledgements here.</p>
+    <p>Add any extra information here.</p>
+  </footer>
 </main>
+
+<aside id="vocab" aria-label="My vocab list">
+  <button type="button" id="toggle" aria-expanded="false" aria-controls="panel"><span>📚 My vocab list (<span id="count">0</span>)</span><span id="arrow">▲</span></button>
+  <div id="panel" hidden>
+    <p class="small" id="empty">No words yet. Drop a word, then add it here.</p>
+    <ul id="list"></ul>
+  </div>
+</aside>
 
 <script src="config.js"></script>
 <script>
 const cfg = window.WORD_DROP_CONFIG;
 const $ = id => document.getElementById(id);
-let words = [], deck = [], current = null, lastReply = null;
+let words = [], deck = [], current = null;
 
 // Fetch every font now, so that showing a word later triggers no downloads.
 if (document.fonts) window.addEventListener("load", () =>
@@ -180,23 +193,85 @@ $("drop").onclick = () => {
   $("word").textContent = current.word;
   $("wordClass").textContent = current.cls;
   $("definition").textContent = current.def;
-  $("definition").hidden = $("after").hidden = $("chat").hidden = true;
+  $("definition").hidden = true;
+  $("turn").hidden = false;
+  showAddState();
   $("reveal").hidden = false;
   $("wordArea").hidden = false;
-  $("sentence").value = ""; $("formStatus").textContent = "";
-  $("send").disabled = false;
   pop($("word"));
 };
 
 $("reveal").onclick = () => {
   $("reveal").hidden = true;
-  $("definition").hidden = $("after").hidden = false;
-  $("promptWord").textContent = current.word;
+  $("definition").hidden = false;
   pop($("definition"));
 };
 
-try { $("name").value = sessionStorage.getItem("wd-name") || ""; $("code").value = sessionStorage.getItem("wd-code") || ""; } catch {}
-const remember = () => { try { sessionStorage.setItem("wd-name", $("name").value); sessionStorage.setItem("wd-code", $("code").value); } catch {} };
+// ---- My vocab list (kept until the browser tab is closed) ----
+let vocab = [];
+try { vocab = JSON.parse(sessionStorage.getItem("wd-vocab")) || []; $("name").value = sessionStorage.getItem("wd-name") || ""; $("text").value = sessionStorage.getItem("wd-text") || ""; $("sentence").value = sessionStorage.getItem("wd-draft") || ""; } catch {}
+if (vocab.length || $("sentence").value) $("turn").hidden = false;
+const save = () => { try { sessionStorage.setItem("wd-vocab", JSON.stringify(vocab)); sessionStorage.setItem("wd-name", $("name").value); sessionStorage.setItem("wd-text", $("text").value); sessionStorage.setItem("wd-draft", $("sentence").value); } catch {} };
+const same = (a, b) => a.word.toLowerCase() === b.word.toLowerCase() && a.cls === b.cls;
+
+// Is the word in the writing? Ignores capitals and allows common endings (-s, -es, -d, -ed, -ing).
+function isUsed(word, writing) {
+  const tidy = s => s.toLowerCase().replace(/[’‘]/g, "'");
+  const w = tidy(word), esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let pattern;
+  if (w.endsWith("-")) pattern = esc(w.slice(0, -1)) + "-?\\p{L}+";          // prefixes such as Pseudo-
+  else if (w.startsWith("-")) pattern = "\\p{L}+-" + esc(w.slice(1));       // suffixes such as -Coded
+  else {
+    const forms = [esc(w) + "(?:s|es|d|ed|ing)?"];
+    if (w.endsWith("e")) forms.push(esc(w.slice(0, -1)) + "ing");
+    if (w.endsWith("y")) forms.push(esc(w.slice(0, -1)) + "(?:ies|ied)");
+    pattern = "(?:" + forms.join("|") + ")";
+  }
+  return new RegExp("(?<![\\p{L}\\p{N}])" + pattern + "(?![\\p{L}\\p{N}])", "u").test(tidy(writing));
+}
+
+const crossedOff = v => v.done || isUsed(v.word, $("sentence").value);
+
+function renderList() {
+  $("list").replaceChildren(...vocab.map(v => {
+    const li = document.createElement("li"), box = document.createElement("div"),
+          term = document.createElement("strong"), def = document.createElement("span"), x = document.createElement("button");
+    term.textContent = v.word; def.textContent = v.def; box.append(term, def);
+    x.type = "button"; x.className = "remove"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + v.word);
+    x.onclick = () => { vocab = vocab.filter(o => o !== v); save(); renderList(); showAddState(); };
+    li.append(box, x);
+    li.classList.toggle("used", crossedOff(v));
+    return li;
+  }));
+  $("count").textContent = vocab.filter(v => !crossedOff(v)).length;
+  $("empty").hidden = vocab.length > 0;
+}
+
+function showAddState() {
+  const added = current && vocab.some(v => same(v, current));
+  $("add").disabled = !!added;
+  $("add").textContent = added ? "✅ On your list" : "➕ Add this word to my list";
+}
+
+function openList(open) {
+  $("panel").hidden = !open;
+  $("toggle").setAttribute("aria-expanded", open);
+  $("arrow").textContent = open ? "▼" : "▲";
+  document.body.classList.toggle("list-open", open);
+}
+$("toggle").onclick = () => openList($("panel").hidden);
+
+$("add").onclick = () => {
+  if (!vocab.some(v => same(v, current))) vocab.push({ word: current.word, cls: current.cls, def: current.def, done: false });
+  save(); renderList(); showAddState();
+  if (matchMedia("(min-width:1100px)").matches) openList(true); // on small screens it would cover the page
+  pop($("vocab"));
+};
+
+$("sentence").addEventListener("input", () => { $("send").disabled = false; $("formStatus").textContent = ""; save(); renderList(); });
+$("name").addEventListener("input", save);
+$("text").addEventListener("change", () => { $("send").disabled = false; save(); });
+renderList();
 
 async function callScript(data) {
   if (!cfg.scriptUrl) throw new Error("This feature isn’t connected yet. (Teacher: add scriptUrl in config.js.)");
@@ -211,39 +286,18 @@ async function callScript(data) {
 }
 
 $("form").onsubmit = async e => {
-  e.preventDefault(); remember();
-  const item = current;
+  e.preventDefault(); save();
+  const writing = $("sentence").value;
+  const used = vocab.filter(v => isUsed(v.word, writing));
   $("send").disabled = true; $("formStatus").textContent = "Sending…";
   try {
-    await callScript({ action: "submit", code: $("code").value, name: $("name").value, word: item.word, wordClass: item.cls, sentence: $("sentence").value });
-    if (item === current) $("formStatus").textContent = "Submitted! Nice work 🎉";
+    await callScript({ action: "submit", name: $("name").value, text: $("text").value, words: used.map(v => v.word).join(", "), sentence: writing });
+    used.forEach(v => v.done = true); // stays crossed off once submitted
+    save(); renderList();
+    $("formStatus").textContent = "Submitted! Nice work 🎉";
   } catch (err) {
-    if (item === current) { $("formStatus").textContent = err.message; $("send").disabled = false; }
+    $("formStatus").textContent = err.message; $("send").disabled = false;
   }
-};
-
-const aiButtons = document.querySelectorAll("[data-text]");
-aiButtons.forEach(btn => btn.onclick = async () => {
-  const item = current;
-  remember();
-  $("chat").hidden = false; $("report").hidden = true;
-  $("chatAsk").textContent = "You asked: " + btn.textContent.replace("this", "‘" + item.word + "’");
-  if (!$("code").value.trim()) { $("chatReply").textContent = "Enter your class code in the box above first."; $("code").focus(); return; }
-  aiButtons.forEach(b => b.disabled = true);
-  $("chatReply").textContent = "Thinking…";
-  try {
-    const out = await callScript({ action: "ai", code: $("code").value, word: item.word, wordClass: item.cls, text: btn.dataset.text });
-    if (item === current) { $("chatReply").textContent = out.sentence; lastReply = out.id; $("report").hidden = false; }
-  } catch (err) {
-    if (item === current) $("chatReply").textContent = err.message;
-  }
-  aiButtons.forEach(b => b.disabled = false);
-});
-
-$("report").onclick = async () => {
-  $("report").hidden = true;
-  try { await callScript({ action: "report", code: $("code").value, id: lastReply }); $("chatReply").textContent = "Thanks, your teacher will check it."; }
-  catch (err) { $("chatReply").textContent = err.message; $("report").hidden = false; }
 };
 </script>
 </body>
