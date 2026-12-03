@@ -3,7 +3,7 @@
  * Student work appears in a tab called "Sentences". No AI and no API keys.
  */
 const DAILY_SUBMIT_LIMIT = 500;
-const TEXTS = ['Lady Audley’s Secret', 'A Raisin in the Sun', 'Drylands', 'Blakwork', 'At the Altar of Touch', 'None - I’m just practising'];
+const TEXTS = ['Lady Audley’s Secret', 'A Raisin in the Sun', 'Drylands', 'Blakwork', 'At the Altar of Touch', 'None - I’m just practising!'];
 
 function doPost(e) {
   try {
