@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Word Drop: Year 12 Literature</title>
+<title>Year 12 Lit Vocabulometer!</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
@@ -58,12 +58,13 @@ footer{font-size:.95rem}
 <body>
 <main>
   <header>
-    <h1>Word Drop</h1>
-    <p>Level up your Year 12 Literature vocab ✨</p>
+    <h1>The Vocabulometer!</h1>
+    <p>Level up your Literature lexicon! Develop your diction! Vitalise your vocabulary!</p>
+    <p>Use these fancy new words to impress Mr Hawkins (and all your friends!)</p>
   </header>
 
   <section class="card">
-    <button id="drop" class="big" disabled>🎲 Drop me a word</button>
+    <button id="drop" class="big" disabled>🎲 Teach me a new word!</button>
     <p class="status" id="loadStatus" role="status">Loading the word list…</p>
     <p id="filePick" hidden><label for="file">Previewing on your computer? Choose the CSV file:</label><input id="file" type="file" accept=".csv"></p>
 
@@ -77,16 +78,17 @@ footer{font-size:.95rem}
       <p id="definition" hidden></p>
     </div>
 
-    <p class="eco">💧 <strong>No AI here.</strong> “Drop me a word”, “Reveal the definition” and “Add this word to my list” use only our word list, which loads once when you open this page. Clicking them sends nothing over the internet, so it does not add to the water used by data centres. (Loading the page and submitting your sentences do use data centres.)</p>
+    <p class="eco">💩 <strong>Mr Hawkins says:</strong> Be the change you wish to see in this world!</p>
   </section>
 
   <section class="card" id="turn" hidden>
-    <h3>✍️ Your turn</h3>
-    <p>Use the words you’ve collected on your vocab list to write some analytical sentences about our Literature texts.</p>
+    <h3>✍️ Let's apply your new words!</h3>
+    <p>Use the words you’ve collected on your vocab list to write some analytical sentences about our Literature texts. Every time you use a word from 'My vocab list', it'll get automatically crossed off your list.</p>
+    <p class="eco">💩 <strong>Mr Hawkins says:</strong> Be the change you wish to see in this world!</p>
     <form id="form">
       <div class="row">
-        <div><label for="name">First name and last initial</label><input id="name" required maxlength="40" autocomplete="off"></div>
-        <div><label for="text">Text</label>
+        <div><label for="name">Name</label><input id="name" required maxlength="40" autocomplete="off"></div>
+        <div><label for="text">I'm writing about</label>
           <select id="text" required>
             <option value="">Choose one…</option>
             <option>Lady Audley’s Secret</option>
@@ -94,12 +96,12 @@ footer{font-size:.95rem}
             <option>Drylands</option>
             <option>Blakwork</option>
             <option>At the Altar of Touch</option>
-            <option>(I’m just practising)</option>
+            <option>None - I’m just practising!</option>
           </select></div>
       </div>
       <label for="sentence">Your sentences</label>
       <textarea id="sentence" rows="6" required minlength="15" maxlength="2000"></textarea>
-      <p class="small">Your teacher can see your name and sentences. Don’t include personal information.</p>
+      <p class="small">Mr Hawkins can see what you write here 👀.</p>
       <button id="send">🚀 Submit my sentences</button>
       <p class="status" id="formStatus" role="status"></p>
     </form>
@@ -107,16 +109,17 @@ footer{font-size:.95rem}
 
   <!-- FOOTER: type your acknowledgements and extra information between the <p> tags below. -->
   <footer class="card">
-    <h3>Acknowledgements and extra information</h3>
-    <p>Add your acknowledgements here.</p>
-    <p>Add any extra information here.</p>
+    <h3>You don't need to scroll down this far!</h3>
+    <p>But since you're here, I'll give you two things you can do</p>
+    <p>Got a word you'd like to add to the website? Email Mr Hawkins <a href="mailto:HAW@wantirnacollege.vic.edu.au?subject=Please%20add%20the%20word%20%22_______%22&body=Hi%20Mr%20Hawkins,%0A%0AI've%20got%20a%20suggestion%20for%20a%20word%20you%20can%20add%20to%20the%20Literature%20vocabulary%20website.%0A%0AThe%20word%20is%3A%20%0AThe%20word%20class%20is%3A%20%0AThe%20definition%20is%3A%20%0A%0APS%3A%20You're%20my%20favourite%20teacher!%0A%0AThanks,%0A(Your%20Name)"here</a> to offer your suggestions!</p>
+    <p>Notice any bugs in the website? 🐞 Send Mr Hawkins a message <a href="mailto:HAW@wantirnacollege.vic.edu.au?subject=I%20found%20a%20bug!&body=Hi%20Mr%20Hawkins,%0A%0AYour%20website%20has%20a%20bug!%20I%20noticed%20that...%20%0A%0AThanks,%0A(Your%20Name)">here</a> so that he can fix it.</p>
   </footer>
 </main>
 
 <aside id="vocab" aria-label="My vocab list">
   <button type="button" id="toggle" aria-expanded="false" aria-controls="panel"><span>📚 My vocab list (<span id="count">0</span>)</span><span id="arrow">▲</span></button>
   <div id="panel" hidden>
-    <p class="small" id="empty">No words yet. Drop a word, then add it here.</p>
+    <p class="small" id="empty">No words added yet. 😿 Click 'Add this word to my list' to get started.</p>
     <ul id="list"></ul>
   </div>
 </aside>
