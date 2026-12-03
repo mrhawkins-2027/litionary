@@ -92,7 +92,7 @@ footer{font-size:.95rem}
             <option>Drylands</option>
             <option>Blakwork</option>
             <option>At the Altar of Touch</option>
-            <option>None - I’m just practising!</option>
+            <option>(I’m just practising!)</option>
           </select></div>
       </div>
       <label for="sentence">Your sentences</label>
@@ -275,6 +275,20 @@ $("name").addEventListener("input", save);
 $("text").addEventListener("change", () => { $("send").disabled = false; save(); });
 renderList();
 
+// ---- Start again: clears the word on screen, the vocab list and the form ----
+$("reset").onclick = () => {
+  if (!confirm("Start again? This clears your vocab list and anything you haven’t submitted.")) return;
+  vocab = []; deck = []; current = null;
+  $("form").reset();
+  try { ["wd-vocab", "wd-name", "wd-text", "wd-draft"].forEach(k => sessionStorage.removeItem(k)); } catch {}
+  $("wordArea").hidden = $("turn").hidden = true;
+  $("formStatus").textContent = "";
+  $("send").disabled = false;
+  openList(false); renderList();
+  scrollTo(0, 0);
+};
+
+  
 async function callScript(data) {
   if (!cfg.scriptUrl) throw new Error("This feature isn’t connected yet. (Teacher: add scriptUrl in config.js.)");
   let out;
